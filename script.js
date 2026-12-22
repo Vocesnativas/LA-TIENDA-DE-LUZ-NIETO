@@ -1,288 +1,95 @@
-/* =====================================================
-   LA TIENDA DE LUCY
-   Juego educativo de compras y matemáticas
-===================================================== */
-
+/* LA TIENDA DE LUCY · Tienda virtual y juego educativo */
 "use strict";
 
-const productos = [
-  { id: "arroz", nombre: "Arroz", icono: "🍚", precio: 2500 },
-  { id: "leche", nombre: "Leche", icono: "🥛", precio: 3000 },
-  { id: "pan", nombre: "Pan", icono: "🍞", precio: 1500 },
-  { id: "manzana", nombre: "Manzana", icono: "🍎", precio: 1200 },
-  { id: "banano", nombre: "Banano", icono: "🍌", precio: 800 },
-  { id: "huevos", nombre: "Huevos", icono: "🥚", precio: 6000 },
-  { id: "jugo", nombre: "Jugo", icono: "🧃", precio: 2200 },
-  { id: "galletas", nombre: "Galletas", icono: "🍪", precio: 1800 }
+const productosIniciales = [
+ {id:"arroz",nombre:"Arroz",icono:"🍚",precio:2500,categoria:"alimentos",stock:20},
+ {id:"leche",nombre:"Leche",icono:"🥛",precio:3000,categoria:"bebidas",stock:18},
+ {id:"pan",nombre:"Pan",icono:"🍞",precio:1500,categoria:"alimentos",stock:25},
+ {id:"manzana",nombre:"Manzana",icono:"🍎",precio:1200,categoria:"alimentos",stock:24},
+ {id:"banano",nombre:"Banano",icono:"🍌",precio:800,categoria:"alimentos",stock:30},
+ {id:"huevos",nombre:"Huevos",icono:"🥚",precio:6000,categoria:"alimentos",stock:12},
+ {id:"jugo",nombre:"Jugo",icono:"🧃",precio:2200,categoria:"bebidas",stock:16},
+ {id:"galletas",nombre:"Galletas",icono:"🍪",precio:1800,categoria:"alimentos",stock:20}
 ];
+const clientes=[{nombre:"Mateo",icono:"👦"},{nombre:"Sofía",icono:"👧"},{nombre:"Samuel",icono:"🧒"},{nombre:"Valentina",icono:"👩"},{nombre:"Tomás",icono:"👨"},{nombre:"Isabella",icono:"👧"}];
+const $=id=>document.getElementById(id);
+const formatoDinero=n=>"$"+Number(n).toLocaleString("es-CO");
+const guardar=(clave,valor)=>{try{localStorage.setItem("lucy_"+clave,JSON.stringify(valor));}catch(e){console.warn("No se pudo guardar en este navegador.",e);}};
+const cargar=(clave,alternativa)=>{try{const v=JSON.parse(localStorage.getItem("lucy_"+clave));return v??alternativa;}catch{return alternativa;}};
+let productos=cargar("productos",productosIniciales);
+if(!Array.isArray(productos)||!productos.length)productos=productosIniciales.map(p=>({...p}));
+let carrito=[],pedidoActual=[],total=0,pagoSeleccionado=0,puntos=cargar("puntos",0),dinero=cargar("dinero",0),ventasCorrectas=cargar("ventas",0),ventaLista=false;
 
-const clientes = [
-  { nombre: "Mateo", icono: "👦" },
-  { nombre: "Sofía", icono: "👧" },
-  { nombre: "Samuel", icono: "🧒" },
-  { nombre: "Valentina", icono: "👩" },
-  { nombre: "Tomás", icono: "👨" },
-  { nombre: "Isabella", icono: "👧" }
-];
-
-let carrito = [];
-let pedidoActual = [];
-let total = 0;
-let pagoSeleccionado = 0;
-let puntos = 0;
-let dinero = 0;
-let ventasCorrectas = 0;
-let ventaLista = false;
-
-const $ = (id) => document.getElementById(id);
-const formatoDinero = (valor) => "$" + Number(valor).toLocaleString("es-CO");
-
-function mezclar(lista) {
-  return [...lista].sort(() => Math.random() - 0.5);
+function mostrarModal(icono,titulo,mensaje,boton="Continuar"){$("modalIcon").textContent=icono;$("modalTitle").textContent=titulo;$("modalMessage").textContent=mensaje;$("modalBtn").textContent=boton;$("resultModal").classList.add("show");$("resultModal").setAttribute("aria-hidden","false");}
+function cerrarModal(){$("resultModal").classList.remove("show");$("resultModal").setAttribute("aria-hidden","true");}
+function actualizarMarcador(){$("score").textContent=puntos;$("money").textContent=formatoDinero(dinero);$("level").textContent=Math.floor(ventasCorrectas/3)+1;}
+function guardarEstado(){guardar("productos",productos);guardar("puntos",puntos);guardar("dinero",dinero);guardar("ventas",ventasCorrectas);}
+function crearPedido(){
+ const disponibles=productos.filter(p=>p.stock>0);if(!disponibles.length){mostrarModal("📦","Inventario agotado","Agrega existencias desde Administración de productos para continuar.");return;}
+ const cantidad=Math.min(2+Math.floor(ventasCorrectas/3),4,disponibles.length);
+ const elegidos=[...disponibles].sort(()=>Math.random()-.5).slice(0,cantidad);
+ pedidoActual=elegidos.map(p=>({id:p.id,cantidad:Math.min(p.stock,Math.floor(Math.random()*2)+1)}));
+ const cliente=clientes[Math.floor(Math.random()*clientes.length)];
+ $("customerRequest").textContent="¡Hola Lucy! Soy "+cliente.nombre+". Necesito: "+pedidoActual.map(i=>{const p=productos.find(x=>x.id===i.id);return i.cantidad+" "+p.nombre.toLowerCase()+(i.cantidad>1?"s":"");}).join(", ")+". ¡Gracias!";
+ document.querySelector(".customer-avatar").textContent=cliente.icono;
+ carrito=[];total=0;pagoSeleccionado=0;ventaLista=false;renderizarCarrito();actualizarCaja();
 }
-
-function mostrarModal(icono, titulo, mensaje, textoBoton = "Continuar") {
-  $("modalIcon").textContent = icono;
-  $("modalTitle").textContent = titulo;
-  $("modalMessage").textContent = mensaje;
-  $("modalBtn").textContent = textoBoton;
-  $("resultModal").classList.add("show");
-  $("resultModal").setAttribute("aria-hidden", "false");
+function renderizarProductos(){
+ const busqueda=($("productSearch")?.value||"").trim().toLocaleLowerCase("es");
+ const categoria=$("categoryFilter")?.value||"todos";
+ const lista=productos.filter(p=>(categoria==="todos"||p.categoria===categoria)&&p.nombre.toLocaleLowerCase("es").includes(busqueda));
+ $("productsGrid").innerHTML=lista.map(p=>'<article class="product-card"><div class="product-icon" aria-hidden="true">'+p.icono+'</div><h4>'+p.nombre+'</h4><span class="product-price">'+formatoDinero(p.precio)+'</span><span class="product-stock '+(p.stock<5?"low":"")+'">Existencias: '+p.stock+'</span><button class="product-btn" type="button" data-producto="'+p.id+'" '+(p.stock<=0?"disabled":"")+'>➕ Agregar</button></article>').join("");
+ $("productsMessage").textContent=lista.length?lista.length+" producto(s) disponible(s).":"No encontramos productos con esa búsqueda.";
+ $("productsGrid").querySelectorAll("[data-producto]").forEach(b=>b.addEventListener("click",()=>agregarProducto(b.dataset.producto)));
 }
-
-function cerrarModal() {
-  $("resultModal").classList.remove("show");
-  $("resultModal").setAttribute("aria-hidden", "true");
+function agregarProducto(id){
+ if(ventaLista)return;const p=productos.find(x=>x.id===id);if(!p)return;
+ const item=carrito.find(x=>x.id===id);const cantidad=item?.cantidad||0;
+ if(cantidad>=p.stock){mostrarModal("📦","Existencias insuficientes","No quedan más unidades de este producto.");return;}
+ if(item)item.cantidad++;else carrito.push({id,cantidad:1});renderizarCarrito();
 }
-
-function actualizarMarcador() {
-  $("score").textContent = puntos;
-  $("money").textContent = formatoDinero(dinero);
-  $("level").textContent = Math.floor(ventasCorrectas / 3) + 1;
+function quitarProducto(id){carrito=carrito.filter(i=>i.id!==id);renderizarCarrito();}
+function renderizarCarrito(){
+ const el=$("cartItems"),cantidad=carrito.reduce((s,i)=>s+i.cantidad,0);
+ $("cartCount").textContent=cantidad+(cantidad===1?" producto":" productos");
+ if(!carrito.length)el.innerHTML='<p class="empty-cart">El carrito está vacío.</p>';
+ else el.innerHTML=carrito.map(i=>{const p=productos.find(x=>x.id===i.id);return '<div class="cart-item"><div class="cart-item-info"><span class="cart-item-icon">'+p.icono+'</span><div><div class="cart-item-name">'+p.nombre+' × '+i.cantidad+'</div><div class="cart-item-price">'+formatoDinero(p.precio*i.cantidad)+'</div></div></div><button class="remove-item" type="button" data-quitar="'+i.id+'">Quitar</button></div>';}).join("");
+ el.querySelectorAll("[data-quitar]").forEach(b=>b.addEventListener("click",()=>quitarProducto(b.dataset.quitar)));
+ total=carrito.reduce((s,i)=>s+productos.find(p=>p.id===i.id).precio*i.cantidad,0);$("cartTotal").textContent=formatoDinero(total);
 }
-
-function crearPedido() {
-  const cantidadProductos = Math.min(2 + Math.floor(ventasCorrectas / 3), 4);
-  const seleccionados = mezclar(productos).slice(0, cantidadProductos);
-
-  pedidoActual = seleccionados.map((producto) => ({
-    id: producto.id,
-    cantidad: Math.floor(Math.random() * 2) + 1
-  }));
-
-  const cliente = clientes[Math.floor(Math.random() * clientes.length)];
-  $("customerRequest").textContent =
-    "¡Hola Lucy! Soy " + cliente.nombre + ". Necesito: " +
-    pedidoActual.map((item) => {
-      const producto = productos.find((p) => p.id === item.id);
-      return item.cantidad + " " + producto.nombre.toLowerCase() +
-        (item.cantidad > 1 ? "s" : "");
-    }).join(", ") + ". ¡Gracias!";
-
-  const avatar = document.querySelector(".customer-avatar");
-  if (avatar) avatar.textContent = cliente.icono;
-
-  carrito = [];
-  total = 0;
-  pagoSeleccionado = 0;
-  ventaLista = false;
-  renderizarCarrito();
-  actualizarCaja();
+function pedidoCorrecto(){return carrito.length===pedidoActual.length&&pedidoActual.every(p=>{const i=carrito.find(x=>x.id===p.id);return i&&i.cantidad===p.cantidad;});}
+function actualizarCaja(){
+ $("checkoutTotal").textContent=formatoDinero(total);$("changeAmount").textContent=pagoSeleccionado>=total&&total>0?formatoDinero(pagoSeleccionado-total):formatoDinero(0);
+ document.querySelectorAll("#moneyOptions button").forEach(b=>{const activo=Number(b.dataset.money)===pagoSeleccionado;b.classList.toggle("selected",activo);b.setAttribute("aria-pressed",String(activo));});
 }
-
-function renderizarProductos() {
-  $("productsGrid").innerHTML = productos.map((producto) => `
-    <article class="product-card">
-      <div class="product-icon" aria-hidden="true">${producto.icono}</div>
-      <h4>${producto.nombre}</h4>
-      <span class="product-price">${formatoDinero(producto.precio)}</span>
-      <button class="product-btn" type="button" data-producto="${producto.id}">
-        ➕ Agregar
-      </button>
-    </article>
-  `).join("");
-
-  $("productsGrid").querySelectorAll("[data-producto]").forEach((boton) => {
-    boton.addEventListener("click", () => agregarProducto(boton.dataset.producto));
-  });
+function irACaja(){if(!carrito.length){mostrarModal("🛒","Carrito vacío","Agrega los productos que pidió el cliente.");return;}if(!pedidoCorrecto()){mostrarModal("🔎","Revisa el pedido","Compara los productos y las cantidades con la solicitud del cliente.");return;}$("caja").scrollIntoView({behavior:"smooth"});actualizarCaja();}
+function finalizarVenta(){
+ if(!total||!pedidoCorrecto()){mostrarModal("🛒","Pedido incompleto","Prepara correctamente el pedido antes de cobrar.");return;}
+ if(!pagoSeleccionado){mostrarModal("💵","Falta el pago","Selecciona cuánto dinero entregó el cliente.");return;}
+ if(pagoSeleccionado<total){mostrarModal("💡","Dinero insuficiente","El dinero entregado no alcanza para pagar la compra.");return;}
+ carrito.forEach(i=>{const p=productos.find(x=>x.id===i.id);p.stock-=i.cantidad;});
+ puntos+=10;dinero+=total;ventasCorrectas++;ventaLista=true;guardarEstado();actualizarMarcador();renderizarProductos();
+ let msg="Total: "+formatoDinero(total)+". Pago: "+formatoDinero(pagoSeleccionado)+". Cambio: "+formatoDinero(pagoSeleccionado-total)+". Ganaste 10 puntos.";
+ if(ventasCorrectas%3===0)msg+=" ¡Subiste al nivel "+(Math.floor(ventasCorrectas/3)+1)+"!";
+ mostrarModal("🎉","¡Venta realizada!",msg,"Atender otro cliente");
 }
-
-function agregarProducto(id) {
-  if (ventaLista) return;
-  const producto = productos.find((p) => p.id === id);
-  if (!producto) return;
-
-  const existente = carrito.find((item) => item.id === id);
-  if (existente) {
-    existente.cantidad += 1;
-  } else {
-    carrito.push({ id, cantidad: 1 });
-  }
-  renderizarCarrito();
+function nuevoCliente(){cerrarModal();crearPedido();$("tienda").scrollIntoView({behavior:"smooth"});}
+function iniciarJuego(){$("tienda").scrollIntoView({behavior:"smooth"});crearPedido();}
+function agregarNuevoProducto(e){
+ e.preventDefault();const nombre=$("newProductName").value.trim(),precio=Number($("newProductPrice").value),stock=Number($("newProductStock").value),icono=$("newProductIcon").value.trim(),categoria=$("newProductCategory").value;
+ if(!nombre||!Number.isFinite(precio)||precio<=0||!Number.isInteger(stock)||stock<0){mostrarModal("⚠️","Revisa los datos","Escribe un nombre, un precio válido y existencias enteras.");return;}
+ const existente=productos.find(p=>p.nombre.toLocaleLowerCase("es")===nombre.toLocaleLowerCase("es"));
+ if(existente){existente.precio=precio;existente.stock+=stock;existente.icono=icono||"🛍️";existente.categoria=categoria;mostrarModal("✅","Producto actualizado","Se actualizó el precio y se sumaron las existencias.");}
+ else productos.push({id:"prod_"+Date.now(),nombre,precio,stock,icono:icono||"🛍️",categoria});
+ guardarEstado();renderizarProductos();$("productForm").reset();$("newProductStock").value=10;$("newProductIcon").value="🛍️";
+ if(pedidoActual.some(i=>!productos.find(p=>p.id===i.id&&p.stock>=i.cantidad)))crearPedido();
 }
-
-function quitarProducto(id) {
-  carrito = carrito.filter((item) => item.id !== id);
-  renderizarCarrito();
+function configurarEventos(){
+ $("startGameBtn").addEventListener("click",iniciarJuego);$("checkoutBtn").addEventListener("click",irACaja);$("finishSaleBtn").addEventListener("click",finalizarVenta);
+ $("moneyOptions").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{pagoSeleccionado=Number(b.dataset.money);actualizarCaja();}));
+ $("modalBtn").addEventListener("click",()=>ventaLista?nuevoCliente():cerrarModal());
+ $("menuBtn").addEventListener("click",()=>{const n=document.querySelector(".nav");n.classList.toggle("active");$("menuBtn").setAttribute("aria-expanded",String(n.classList.contains("active")));});
+ document.querySelectorAll(".nav a").forEach(a=>a.addEventListener("click",()=>document.querySelector(".nav").classList.remove("active")));
+ $("productSearch").addEventListener("input",renderizarProductos);$("categoryFilter").addEventListener("change",renderizarProductos);$("productForm").addEventListener("submit",agregarNuevoProducto);
 }
-
-function renderizarCarrito() {
-  const contenedor = $("cartItems");
-  const cantidad = carrito.reduce((suma, item) => suma + item.cantidad, 0);
-
-  $("cartCount").textContent = cantidad + (cantidad === 1 ? " producto" : " productos");
-
-  if (carrito.length === 0) {
-    contenedor.innerHTML = '<p class="empty-cart">El carrito está vacío.</p>';
-  } else {
-    contenedor.innerHTML = carrito.map((item) => {
-      const producto = productos.find((p) => p.id === item.id);
-      return `
-        <div class="cart-item">
-          <div class="cart-item-info">
-            <span class="cart-item-icon">${producto.icono}</span>
-            <div>
-              <div class="cart-item-name">${producto.nombre} × ${item.cantidad}</div>
-              <div class="cart-item-price">${formatoDinero(producto.precio * item.cantidad)}</div>
-            </div>
-          </div>
-          <button class="remove-item" type="button" data-quitar="${item.id}" aria-label="Quitar ${producto.nombre}">
-            Quitar
-          </button>
-        </div>
-      `;
-    }).join("");
-
-    contenedor.querySelectorAll("[data-quitar]").forEach((boton) => {
-      boton.addEventListener("click", () => quitarProducto(boton.dataset.quitar));
-    });
-  }
-
-  total = carrito.reduce((suma, item) => {
-    const producto = productos.find((p) => p.id === item.id);
-    return suma + producto.precio * item.cantidad;
-  }, 0);
-
-  $("cartTotal").textContent = formatoDinero(total);
-}
-
-function pedidoCorrecto() {
-  if (carrito.length !== pedidoActual.length) return false;
-  return pedidoActual.every((pedido) => {
-    const item = carrito.find((producto) => producto.id === pedido.id);
-    return item && item.cantidad === pedido.cantidad;
-  });
-}
-
-function actualizarCaja() {
-  $("checkoutTotal").textContent = formatoDinero(total);
-  $("changeAmount").textContent = pagoSeleccionado >= total && total > 0
-    ? formatoDinero(pagoSeleccionado - total)
-    : formatoDinero(0);
-
-  document.querySelectorAll("#moneyOptions button").forEach((boton) => {
-    const valor = Number(boton.dataset.money);
-    boton.classList.toggle("selected", valor === pagoSeleccionado);
-    boton.setAttribute("aria-pressed", String(valor === pagoSeleccionado));
-  });
-}
-
-function irACaja() {
-  if (carrito.length === 0) {
-    mostrarModal("🛒", "Tu carrito está vacío", "Primero agrega los productos que pidió el cliente.");
-    return;
-  }
-  if (!pedidoCorrecto()) {
-    mostrarModal("🔎", "Revisa el pedido", "Compara tu carrito con la solicitud del cliente. Debes elegir los productos y las cantidades correctas.");
-    return;
-  }
-
-  $("caja").scrollIntoView({ behavior: "smooth" });
-  actualizarCaja();
-}
-
-function finalizarVenta() {
-  if (total <= 0 || !pedidoCorrecto()) {
-    mostrarModal("🛒", "Pedido incompleto", "Regresa a la tienda y prepara correctamente el pedido del cliente.");
-    return;
-  }
-  if (pagoSeleccionado === 0) {
-    mostrarModal("💵", "Falta el pago", "Selecciona cuánto dinero entregó el cliente.");
-    return;
-  }
-  if (pagoSeleccionado < total) {
-    mostrarModal("💡", "Ese dinero no alcanza", "El cliente debe entregar una cantidad igual o mayor al total.");
-    return;
-  }
-
-  const cambio = pagoSeleccionado - total;
-  puntos += 10;
-  dinero += total;
-  ventasCorrectas += 1;
-  ventaLista = true;
-  actualizarMarcador();
-
-  const nivel = Math.floor(ventasCorrectas / 3) + 1;
-  let mensaje = "Venta correcta. Total: " + formatoDinero(total) +
-    ". Pago: " + formatoDinero(pagoSeleccionado) +
-    ". Cambio: " + formatoDinero(cambio) + ". Ganaste 10 puntos.";
-
-  if (ventasCorrectas % 3 === 0) {
-    mensaje += " ¡Subiste al nivel " + nivel + "!";
-  }
-
-  mostrarModal("🎉", "¡Excelente trabajo!", mensaje, "Atender otro cliente");
-}
-
-function nuevoCliente() {
-  cerrarModal();
-  crearPedido();
-  $("tienda").scrollIntoView({ behavior: "smooth" });
-}
-
-function iniciarJuego() {
-  $("tienda").scrollIntoView({ behavior: "smooth" });
-  crearPedido();
-}
-
-function configurarEventos() {
-  $("startGameBtn").addEventListener("click", iniciarJuego);
-  $("checkoutBtn").addEventListener("click", irACaja);
-
-  $("moneyOptions").querySelectorAll("button").forEach((boton) => {
-    boton.addEventListener("click", () => {
-      pagoSeleccionado = Number(boton.dataset.money);
-      actualizarCaja();
-    });
-  });
-
-  $("finishSaleBtn").addEventListener("click", finalizarVenta);
-  $("modalBtn").addEventListener("click", () => {
-    if (ventaLista) {
-      nuevoCliente();
-    } else {
-      cerrarModal();
-    }
-  });
-
-  $("menuBtn").addEventListener("click", () => {
-    const menu = document.querySelector(".nav");
-    menu.classList.toggle("active");
-    $("menuBtn").setAttribute("aria-expanded", String(menu.classList.contains("active")));
-  });
-
-  document.querySelectorAll(".nav a").forEach((enlace) => {
-    enlace.addEventListener("click", () => {
-      document.querySelector(".nav").classList.remove("active");
-      $("menuBtn").setAttribute("aria-expanded", "false");
-    });
-  });
-}
-
-document.addEventListener("DOMContentLoaded", () => {
-  renderizarProductos();
-  configurarEventos();
-  crearPedido();
-  actualizarMarcador();
-  actualizarCaja();
-});
+document.addEventListener("DOMContentLoaded",()=>{configurarEventos();renderizarProductos();crearPedido();actualizarMarcador();actualizarCaja();});

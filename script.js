@@ -18,6 +18,8 @@ const guardar=(clave,valor)=>{try{localStorage.setItem("lucy_"+clave,JSON.string
 const cargar=(clave,alternativa)=>{try{const v=JSON.parse(localStorage.getItem("lucy_"+clave));return v??alternativa;}catch{return alternativa;}};
 let productos=cargar("productos",productosIniciales);
 if(!Array.isArray(productos)||!productos.length)productos=productosIniciales.map(p=>({...p}));
+const categoriasIniciales={arroz:"granos",pan:"granos",manzana:"frutas",banano:"frutas",huevos:"carnes",galletas:"dulces"};
+productos=productos.map(p=>p.categoria==="alimentos"?{...p,categoria:categoriasIniciales[p.id]||"granos"}:p);
 let carrito=[],pedidoActual=[],total=0,pagoSeleccionado=0,puntos=cargar("puntos",0),dinero=cargar("dinero",0),ventasCorrectas=cargar("ventas",0),ventaLista=false;
 
 function mostrarModal(icono,titulo,mensaje,boton="Continuar"){$("modalIcon").textContent=icono;$("modalTitle").textContent=titulo;$("modalMessage").textContent=mensaje;$("modalBtn").textContent=boton;$("resultModal").classList.add("show");$("resultModal").setAttribute("aria-hidden","false");}
@@ -144,14 +146,14 @@ function configurarModulos(){
  function abrir(id,cat){document.querySelectorAll(".module-panel,.hero,.checkout-section").forEach(x=>x.classList.remove("module-active"));const destino=id==="inicio"?$("inicio"):id==="caja"?caja:$("modulo-"+id);if(destino)destino.classList.add("module-active");if(cat){$("categoryFilter").value=cat;renderizarProductos();}nav.classList.remove("active");window.scrollTo({top:0,behavior:"smooth"});}
  nav.addEventListener("click",e=>{const b=e.target.closest("[data-module]");if(b)abrir(b.dataset.module,b.dataset.category);});
  selector.addEventListener("click",e=>{const b=e.target.closest("[data-category]");if(!b)return;$("categoryFilter").value=b.dataset.category;renderizarProductos();selector.querySelectorAll("button").forEach(x=>x.classList.toggle("chosen",x===b));});
- $("startGameBtn").addEventListener("click",()=>{abrir("productos");crearPedido();});
+
  $("checkoutBtn").addEventListener("click",()=>{if(!carrito.length){mostrarModal("🛒","Carrito vacío","Agrega los productos que pidió el cliente.");return;}if(!pedidoCorrecto()){mostrarModal("🔎","Revisa el pedido","Compara los productos y las cantidades con la solicitud del cliente.");return;}abrir("caja");actualizarCaja();});
  $("newMathBtn").addEventListener("click",nuevoReto);$("checkMathBtn").addEventListener("click",comprobarReto);$("mathAnswer").addEventListener("keydown",e=>{if(e.key==="Enter")comprobarReto();});
  abrir("inicio");
 }
 
 function configurarEventos(){
- $("startGameBtn").addEventListener("click",iniciarJuego);$("checkoutBtn").addEventListener("click",irACaja);$("finishSaleBtn").addEventListener("click",finalizarVenta);
+ $("finishSaleBtn").addEventListener("click",finalizarVenta);
  $("moneyOptions").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{pagoSeleccionado=Number(b.dataset.money);$("cashReceived").value=pagoSeleccionado;actualizarCaja();}));
  $("cashReceived").addEventListener("input",()=>{pagoSeleccionado=Math.max(0,Number($("cashReceived").value)||0);actualizarCaja();});
  $("clearPaymentBtn").addEventListener("click",()=>{pagoSeleccionado=0;$("cashReceived").value="";actualizarCaja();});

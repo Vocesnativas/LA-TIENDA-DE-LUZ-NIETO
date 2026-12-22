@@ -911,3 +911,16 @@ a {
 .math-feedback.correct{color:#16834b}.math-feedback.incorrect{color:#b45309}
 .math-challenge small{display:block;margin-top:10px;color:#748094}
 @media(max-width:560px){.math-controls{grid-template-columns:1fr}.math-panel{padding:15px}.math-challenge{padding:18px}.math-actions .btn{width:100%}}
+
+
+/* Caja registradora: ingreso de efectivo y resumen del cobro */
+.cash-input-label{display:block;margin:4px 0 8px;color:#526078;font-size:.92rem;font-weight:700}
+.cash-input{display:block;width:100%;padding:15px;border:2px solid #dce4ee;border-radius:12px;font:700 1.1rem Arial,sans-serif;color:#26354d;outline:none}
+.cash-input:focus{border-color:#27ae60;box-shadow:0 0 0 3px rgba(39,174,96,.12)}
+.clear-payment{margin:10px 0 18px;padding:9px 13px;border:1px solid #dce4ee;border-radius:9px;background:#f8fafc;color:#526078;font-weight:700}
+.cash-summary{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.cash-summary div{padding:14px;border-radius:12px;background:#f4f7fa}
+.cash-summary span,.cash-summary strong{display:block}
+.cash-summary span{margin-bottom:6px;color:#778397;font-size:.82rem}
+.cash-summary strong{color:#29364d}
+@media(max-width:480px){.cash-summary{grid-template-columns:1fr}}

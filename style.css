@@ -1075,3 +1075,29 @@ body{background:#f5f7f3}
 .btn-primary{background:linear-gradient(180deg,#37a765,#197744);border:0;box-shadow:0 5px 0 #105b34}
 .btn-primary:hover{background:linear-gradient(180deg,#2b9657,#14683a)}
 @media(max-width:700px){.market-scene{padding:12px 10px 10px;border-width:5px}.market-aisles{grid-template-columns:1fr;gap:10px}.market-shelf{min-height:105px}.market-shelf span{padding:5px}.market-floor{margin:12px -10px -10px}.hero{min-height:unset}.hero-content{padding-bottom:42px}}
+
+/* Navegación por módulos independientes */
+.nav{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.nav button{border:1px solid #ffffff55;background:#ffffff18;color:#fff;padding:9px 11px;border-radius:12px;font-weight:800;cursor:pointer}
+.nav button:hover,.nav button:focus-visible{background:#f4c64e;color:#174f39}
+.module-panel,.checkout-section,.hero{display:none}
+.module-active{display:block!important}
+.module-panel{min-height:65vh;padding:35px 0 55px;background:linear-gradient(180deg,#e7f5e7,#fff)}
+.module-panel .section-title{margin-bottom:25px}
+.module-content{max-width:1050px;margin:auto}
+.module-content .customer-card{margin-bottom:22px}
+.module-content .products-area,.module-content .cart-area{width:100%;margin:0}
+.module-content .admin-products{margin-top:18px}
+.category-tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:0 0 22px}
+.category-tiles button{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:120px;padding:14px 8px;border:2px solid #d9e8d6;border-bottom:6px solid #a9c99e;border-radius:17px;background:#fff;color:#245a39;cursor:pointer;font-size:2rem}
+.category-tiles strong{font-size:.85rem;text-align:center}.category-tiles small{font-size:.72rem;color:#607464}
+.category-tiles button.chosen,.category-tiles button:hover{background:#fff3c6;border-color:#e6bb4c}
+.math-panel{max-width:650px;margin:auto;padding:28px;border:4px solid #c6dfc4;border-radius:24px;background:#fff;box-shadow:0 10px 0 #a9c99e;display:grid;gap:15px}
+.math-panel label{display:grid;gap:7px;font-weight:800;color:#28583b}
+.math-panel select,.math-panel input{padding:12px;border:2px solid #d6e5d3;border-radius:10px;font-size:1rem}
+.math-panel #mathTag{justify-self:start;padding:7px 12px;border-radius:20px;background:#fff0b8;color:#76520b;font-weight:900}
+.math-panel h3{font-size:2rem;text-align:center;color:#205b3b;margin:8px}
+.math-actions{display:flex;gap:10px;flex-wrap:wrap}
+.module-admin-link{margin-top:20px}
+.module-admin-link>p{font-weight:800;color:#315c3e}
+@media(max-width:900px){.nav{display:none;position:absolute;top:100%;left:0;right:0;padding:12px;background:#174f39;z-index:30}.nav.active{display:grid;grid-template-columns:repeat(2,1fr)}.nav button{width:100%}.category-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}

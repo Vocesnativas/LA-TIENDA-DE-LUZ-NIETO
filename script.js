@@ -147,6 +147,7 @@ function configurarModulos(){
  nav.addEventListener("click",e=>{const b=e.target.closest("[data-module]");if(b)abrir(b.dataset.module,b.dataset.category);});
  selector.addEventListener("click",e=>{const b=e.target.closest("[data-category]");if(!b)return;$("categoryFilter").value=b.dataset.category;renderizarProductos();selector.querySelectorAll("button").forEach(x=>x.classList.toggle("chosen",x===b));});
 
+ $("startGameBtn").addEventListener("click",()=>{abrir("productos");crearPedido();});
  $("checkoutBtn").addEventListener("click",()=>{if(!carrito.length){mostrarModal("🛒","Carrito vacío","Agrega los productos que pidió el cliente.");return;}if(!pedidoCorrecto()){mostrarModal("🔎","Revisa el pedido","Compara los productos y las cantidades con la solicitud del cliente.");return;}abrir("caja");actualizarCaja();});
  $("newMathBtn").addEventListener("click",nuevoReto);$("checkMathBtn").addEventListener("click",comprobarReto);$("mathAnswer").addEventListener("keydown",e=>{if(e.key==="Enter")comprobarReto();});
  abrir("inicio");

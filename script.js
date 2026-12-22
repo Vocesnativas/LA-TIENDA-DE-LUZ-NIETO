@@ -59,7 +59,7 @@ function renderizarCarrito(){
 }
 function pedidoCorrecto(){return carrito.length===pedidoActual.length&&pedidoActual.every(p=>{const i=carrito.find(x=>x.id===p.id);return i&&i.cantidad===p.cantidad;});}
 function actualizarCaja(){
- $("checkoutTotal").textContent=formatoDinero(total);$("changeAmount").textContent=pagoSeleccionado>=total&&total>0?formatoDinero(pagoSeleccionado-total):formatoDinero(0);
+ $("checkoutTotal").textContent=formatoDinero(total);$("changeAmount").textContent=pagoSeleccionado>=total&&total>0?formatoDinero(pagoSeleccionado-total):formatoDinero(0);if($("receivedAmount"))$("receivedAmount").textContent=formatoDinero(pagoSeleccionado);if($("paymentStatus"))$("paymentStatus").textContent=!pagoSeleccionado?"Pendiente":pagoSeleccionado<total?"Falta dinero": "Pago suficiente";
  document.querySelectorAll("#moneyOptions button").forEach(b=>{const activo=Number(b.dataset.money)===pagoSeleccionado;b.classList.toggle("selected",activo);b.setAttribute("aria-pressed",String(activo));});
 }
 function irACaja(){if(!carrito.length){mostrarModal("🛒","Carrito vacío","Agrega los productos que pidió el cliente.");return;}if(!pedidoCorrecto()){mostrarModal("🔎","Revisa el pedido","Compara los productos y las cantidades con la solicitud del cliente.");return;}$("caja").scrollIntoView({behavior:"smooth"});actualizarCaja();}
@@ -107,12 +107,16 @@ function comprobarReto(){
   retosCorrectos++;puntos+=5;guardarEstado();actualizarMarcador();$("mathProgress").textContent="Retos correctos: "+retosCorrectos;$("mathFeedback").textContent="¡Correcto! Ganaste 5 puntos. 🎉";$("mathFeedback").className="math-feedback correct";
  }else{$("mathFeedback").textContent="Todavía no. Revisa la operación y vuelve a intentarlo."; $("mathFeedback").className="math-feedback incorrect";}
 }
-\nfunction configurarEventos(){
+
+function configurarEventos(){
  $("startGameBtn").addEventListener("click",iniciarJuego);$("checkoutBtn").addEventListener("click",irACaja);$("finishSaleBtn").addEventListener("click",finalizarVenta);
- $("moneyOptions").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{pagoSeleccionado=Number(b.dataset.money);actualizarCaja();}));
+ $("moneyOptions").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{pagoSeleccionado=Number(b.dataset.money);$("cashReceived").value=pagoSeleccionado;actualizarCaja();}));
+ $("cashReceived").addEventListener("input",()=>{pagoSeleccionado=Math.max(0,Number($("cashReceived").value)||0);actualizarCaja();});
+ $("clearPaymentBtn").addEventListener("click",()=>{pagoSeleccionado=0;$("cashReceived").value="";actualizarCaja();});
  $("modalBtn").addEventListener("click",()=>ventaLista?nuevoCliente():cerrarModal());
  $("menuBtn").addEventListener("click",()=>{const n=document.querySelector(".nav");n.classList.toggle("active");$("menuBtn").setAttribute("aria-expanded",String(n.classList.contains("active")));});
  document.querySelectorAll(".nav a").forEach(a=>a.addEventListener("click",()=>document.querySelector(".nav").classList.remove("active")));
- $("productSearch").addEventListener("input",renderizarProductos);$("categoryFilter").addEventListener("change",renderizarProductos);$("productForm").addEventListener("submit",agregarNuevoProducto);\n $("newMathBtn").addEventListener("click",nuevoReto);$("checkMathBtn").addEventListener("click",comprobarReto);$("mathAnswer").addEventListener("keydown",e=>{if(e.key==="Enter")comprobarReto();});
+ $("productSearch").addEventListener("input",renderizarProductos);$("categoryFilter").addEventListener("change",renderizarProductos);$("productForm").addEventListener("submit",agregarNuevoProducto);
+ $("newMathBtn").addEventListener("click",nuevoReto);$("checkMathBtn").addEventListener("click",comprobarReto);$("mathAnswer").addEventListener("keydown",e=>{if(e.key==="Enter")comprobarReto();});
 }
 document.addEventListener("DOMContentLoaded",()=>{configurarEventos();renderizarProductos();crearPedido();actualizarMarcador();actualizarCaja();});

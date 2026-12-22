@@ -924,3 +924,13 @@ a {
 .cash-summary span{margin-bottom:6px;color:#778397;font-size:.82rem}
 .cash-summary strong{color:#29364d}
 @media(max-width:480px){.cash-summary{grid-template-columns:1fr}}
+
+
+/* Desglose de vueltos en billetes y monedas colombianos */
+.change-breakdown{margin:18px 0 24px;padding:20px;border:1px solid #dce8df;border-radius:16px;background:#f7fcf8}
+.change-breakdown h3{margin-bottom:8px;color:#26354d;font-size:1.08rem}
+.change-breakdown p{margin-bottom:14px;color:#647086;line-height:1.5}
+.change-details{display:flex;flex-wrap:wrap;gap:10px}
+.change-coin{display:flex;align-items:center;gap:9px;padding:11px 14px;border:1px solid #dce9df;border-radius:12px;background:white;color:#246341}
+.change-coin span{font-size:1.35rem}
+.change-coin strong{font-size:.94rem}

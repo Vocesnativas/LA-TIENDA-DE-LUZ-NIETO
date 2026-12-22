@@ -59,7 +59,23 @@ function renderizarCarrito(){
 }
 function pedidoCorrecto(){return carrito.length===pedidoActual.length&&pedidoActual.every(p=>{const i=carrito.find(x=>x.id===p.id);return i&&i.cantidad===p.cantidad;});}
 function actualizarCaja(){
- $("checkoutTotal").textContent=formatoDinero(total);$("changeAmount").textContent=pagoSeleccionado>=total&&total>0?formatoDinero(pagoSeleccionado-total):formatoDinero(0);if($("receivedAmount"))$("receivedAmount").textContent=formatoDinero(pagoSeleccionado);if($("paymentStatus"))$("paymentStatus").textContent=!pagoSeleccionado?"Pendiente":pagoSeleccionado<total?"Falta dinero": "Pago suficiente";
+ $("checkoutTotal").textContent=formatoDinero(total);
+ const cambio=pagoSeleccionado>=total&&total>0?pagoSeleccionado-total:0;
+ $("changeAmount").textContent=formatoDinero(cambio);
+ if($("receivedAmount"))$("receivedAmount").textContent=formatoDinero(pagoSeleccionado);
+ if($("paymentStatus"))$("paymentStatus").textContent=!pagoSeleccionado?"Pendiente":pagoSeleccionado<total?"Falta dinero":"Pago suficiente";
+ const detalle=$("changeDetails"),instrucciones=$("changeInstructions");
+ if(detalle&&instrucciones){
+  detalle.innerHTML="";
+  if(!pagoSeleccionado||pagoSeleccionado<total){instrucciones.textContent="Registra un pago suficiente para calcular los vueltos.";}
+  else if(cambio===0){instrucciones.textContent="Pago exacto. No necesitas entregar vueltos.";}
+  else{
+   instrucciones.textContent="Entrega estas denominaciones. Total de vueltos: "+formatoDinero(cambio)+".";
+   let restante=cambio;
+   const denominaciones=[100000,50000,20000,10000,5000,2000,1000,500,200,100,50];
+   denominaciones.forEach(valor=>{const cantidad=Math.floor(restante/valor);if(cantidad>0){restante-=cantidad*valor;const item=document.createElement("div");item.className="change-coin";item.innerHTML="<span>"+(valor>=1000?"💵":"🪙")+"</span><strong>"+cantidad+" × "+formatoDinero(valor)+"</strong>";detalle.appendChild(item);}});
+  }
+ }
  document.querySelectorAll("#moneyOptions button").forEach(b=>{const activo=Number(b.dataset.money)===pagoSeleccionado;b.classList.toggle("selected",activo);b.setAttribute("aria-pressed",String(activo));});
 }
 function irACaja(){if(!carrito.length){mostrarModal("🛒","Carrito vacío","Agrega los productos que pidió el cliente.");return;}if(!pedidoCorrecto()){mostrarModal("🔎","Revisa el pedido","Compara los productos y las cantidades con la solicitud del cliente.");return;}$("caja").scrollIntoView({behavior:"smooth"});actualizarCaja();}

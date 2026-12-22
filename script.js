@@ -79,7 +79,6 @@ function crearPedido() {
         (item.cantidad > 1 ? "s" : "");
     }).join(", ") + ". ¡Gracias!";
 
-  $("customer-avatar");
   const avatar = document.querySelector(".customer-avatar");
   if (avatar) avatar.textContent = cliente.icono;
 
@@ -267,9 +266,9 @@ function configurarEventos() {
   });
 
   $("menuBtn").addEventListener("click", () => {
-    $("menuBtn").setAttribute("aria-expanded",
-      String(!$("nav")?.classList.contains("active")));
-    document.querySelector(".nav").classList.toggle("active");
+    const menu = document.querySelector(".nav");
+    menu.classList.toggle("active");
+    $("menuBtn").setAttribute("aria-expanded", String(menu.classList.contains("active")));
   });
 
   document.querySelectorAll(".nav a").forEach((enlace) => {

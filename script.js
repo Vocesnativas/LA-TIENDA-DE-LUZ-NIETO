@@ -89,8 +89,8 @@ function finalizarVenta(){
  if(ventasCorrectas%3===0)msg+=" ¡Subiste al nivel "+(Math.floor(ventasCorrectas/3)+1)+"!";
  mostrarModal("🎉","¡Venta realizada!",msg,"Atender otro cliente");
 }
-function nuevoCliente(){cerrarModal();crearPedido();$("tienda").scrollIntoView({behavior:"smooth"});}
-function iniciarJuego(){$("tienda").scrollIntoView({behavior:"smooth"});crearPedido();}
+function nuevoCliente(){cerrarModal();crearPedido();document.querySelectorAll(".module-panel,.hero,.checkout-section").forEach(x=>x.classList.remove("module-active"));$("modulo-productos").classList.add("module-active");window.scrollTo({top:0,behavior:"smooth"});}
+function iniciarJuego(){document.querySelectorAll(".module-panel,.hero,.checkout-section").forEach(x=>x.classList.remove("module-active"));$("modulo-productos").classList.add("module-active");crearPedido();window.scrollTo({top:0,behavior:"smooth"});}
 function agregarNuevoProducto(e){
  e.preventDefault();const nombre=$("newProductName").value.trim(),precio=Number($("newProductPrice").value),stock=Number($("newProductStock").value),icono=$("newProductIcon").value.trim(),categoria=$("newProductCategory").value;
  if(!nombre||!Number.isFinite(precio)||precio<=0||!Number.isInteger(stock)||stock<0){mostrarModal("⚠️","Revisa los datos","Escribe un nombre, un precio válido y existencias enteras.");return;}
@@ -124,6 +124,32 @@ function comprobarReto(){
  }else{$("mathFeedback").textContent="Todavía no. Revisa la operación y vuelve a intentarlo."; $("mathFeedback").className="math-feedback incorrect";}
 }
 
+
+function configurarModulos(){
+ const main=document.querySelector("main"),tienda=$("tienda"),caja=$("caja"),ayuda=$("como-jugar");
+ const cont=tienda.querySelector(".container"),escena=cont.querySelector(".market-scene"),marcador=cont.querySelector(".game-info"),cliente=cont.querySelector(".customer-card"),productosArea=cont.querySelector(".products-area"),carritoArea=cont.querySelector(".cart-area");
+ const crear=(id,titulo,subtitulo)=>{const s=document.createElement("section");s.id="modulo-"+id;s.className="module-panel";s.innerHTML='<div class="container"><div class="section-title"><span>LA TIENDA DE LUCY</span><h2>'+titulo+'</h2><p>'+subtitulo+'</p></div><div class="module-content"></div></div>';main.insertBefore(s,caja);return s.querySelector(".module-content");};
+ const inicio=crear("inicio","¡Bienvenido al supermercado!","Explora cada espacio y aprende jugando.");
+ const compra=crear("productos","Selecciona los productos","Elige una sección y prepara el pedido del cliente.");
+ const cesta=crear("carrito","Tu carrito de compras","Revisa los productos antes de pasar a la caja.");
+ const mate=crear("matematicas","Laboratorio de matemáticas","Practica las cuatro operaciones con situaciones de la tienda.");
+ const info=crear("ayuda","¿Cómo jugar?","Sigue los pasos para completar una compra.");
+ inicio.append(escena,marcador);compra.append(cliente);
+ const selector=document.createElement("div");selector.className="category-tiles";selector.innerHTML='<button data-category="frutas">🍎<strong>Frutas y verduras</strong><small>Productos frescos</small></button><button data-category="granos">🌾<strong>Granos y cereales</strong><small>Despensa</small></button><button data-category="lacteos">🥛<strong>Lácteos</strong><small>Leche y derivados</small></button><button data-category="carnes">🥚<strong>Carnes y huevos</strong><small>Proteínas</small></button><button data-category="bebidas">🧃<strong>Bebidas</strong><small>Para tomar</small></button><button data-category="dulces">🍬<strong>Dulces y pasabocas</strong><small>Antojos</small></button><button data-category="aseo">🧼<strong>Aseo personal</strong><small>Cuidado personal</small></button><button data-category="limpieza">🧹<strong>Limpieza</strong><small>Hogar limpio</small></button><button data-category="papeleria">✏️<strong>Útiles escolares</strong><small>Estudio</small></button><button data-category="hogar">🏠<strong>Hogar</strong><small>Artículos del hogar</small></button>';
+ compra.append(selector,productosArea);cesta.append(carritoArea);info.append(ayuda.querySelector(".steps-grid"));
+ const admin=document.createElement("div");admin.className="module-admin-link";admin.innerHTML="<p>Administración del inventario</p>";admin.append(productosArea.querySelector(".admin-products"));compra.append(admin);
+ mate.innerHTML='<div class="math-panel"><label>Grado <select id="mathGrade"><option value="1">1.º</option><option value="2">2.º</option><option value="3">3.º</option><option value="4">4.º</option><option value="5">5.º</option></select></label><label>Operación <select id="mathOperation"><option value="aleatoria">Aleatoria</option><option value="suma">Suma</option><option value="resta">Resta</option><option value="multiplicacion">Multiplicación</option><option value="division">División</option></select></label><span id="mathTag">RETO</span><h3 id="mathQuestion">Pulsa “Nuevo reto” para comenzar.</h3><p id="mathContext">Resuelve la situación matemática.</p><label>Tu respuesta <input id="mathAnswer" type="number" inputmode="numeric"></label><p id="mathFeedback" class="math-feedback" aria-live="polite"></p><p id="mathProgress">Retos correctos: 0</p><div class="math-actions"><button class="btn btn-secondary" id="newMathBtn" type="button">🔄 Nuevo reto</button><button class="btn btn-primary" id="checkMathBtn" type="button">Comprobar</button></div></div>';
+ tienda.hidden=true;ayuda.hidden=true;
+ const nav=document.querySelector(".nav");
+ function abrir(id,cat){document.querySelectorAll(".module-panel,.hero,.checkout-section").forEach(x=>x.classList.remove("module-active"));const destino=id==="inicio"?$("inicio"):id==="caja"?caja:$("modulo-"+id);if(destino)destino.classList.add("module-active");if(cat){$("categoryFilter").value=cat;renderizarProductos();}nav.classList.remove("active");window.scrollTo({top:0,behavior:"smooth"});}
+ nav.addEventListener("click",e=>{const b=e.target.closest("[data-module]");if(b)abrir(b.dataset.module,b.dataset.category);});
+ selector.addEventListener("click",e=>{const b=e.target.closest("[data-category]");if(!b)return;$("categoryFilter").value=b.dataset.category;renderizarProductos();selector.querySelectorAll("button").forEach(x=>x.classList.toggle("chosen",x===b));});
+ $("startGameBtn").addEventListener("click",()=>{abrir("productos");crearPedido();});
+ $("checkoutBtn").addEventListener("click",()=>{if(!carrito.length){mostrarModal("🛒","Carrito vacío","Agrega los productos que pidió el cliente.");return;}if(!pedidoCorrecto()){mostrarModal("🔎","Revisa el pedido","Compara los productos y las cantidades con la solicitud del cliente.");return;}abrir("caja");actualizarCaja();});
+ $("newMathBtn").addEventListener("click",nuevoReto);$("checkMathBtn").addEventListener("click",comprobarReto);$("mathAnswer").addEventListener("keydown",e=>{if(e.key==="Enter")comprobarReto();});
+ abrir("inicio");
+}
+
 function configurarEventos(){
  $("startGameBtn").addEventListener("click",iniciarJuego);$("checkoutBtn").addEventListener("click",irACaja);$("finishSaleBtn").addEventListener("click",finalizarVenta);
  $("moneyOptions").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{pagoSeleccionado=Number(b.dataset.money);$("cashReceived").value=pagoSeleccionado;actualizarCaja();}));
@@ -135,4 +161,4 @@ function configurarEventos(){
  $("productSearch").addEventListener("input",renderizarProductos);$("categoryFilter").addEventListener("change",renderizarProductos);$("productForm").addEventListener("submit",agregarNuevoProducto);
  $("newMathBtn").addEventListener("click",nuevoReto);$("checkMathBtn").addEventListener("click",comprobarReto);$("mathAnswer").addEventListener("keydown",e=>{if(e.key==="Enter")comprobarReto();});
 }
-document.addEventListener("DOMContentLoaded",()=>{configurarEventos();renderizarProductos();crearPedido();actualizarMarcador();actualizarCaja();});
+document.addEventListener("DOMContentLoaded",()=>{configurarModulos();configurarEventos();renderizarProductos();crearPedido();actualizarMarcador();actualizarCaja();});

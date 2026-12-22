@@ -84,12 +84,35 @@ function agregarNuevoProducto(e){
  guardarEstado();renderizarProductos();$("productForm").reset();$("newProductStock").value=10;$("newProductIcon").value="🛍️";
  if(pedidoActual.some(i=>!productos.find(p=>p.id===i.id&&p.stock>=i.cantidad)))crearPedido();
 }
-function configurarEventos(){
+
+let retoActual=null,retosCorrectos=0;
+function entero(min,max){return Math.floor(Math.random()*(max-min+1))+min;}
+function nuevoReto(){
+ const grado=Number($("mathGrade").value),seleccion=$("mathOperation").value;
+ const ops=seleccion==="aleatoria"?["suma","resta","multiplicacion","division"]:[seleccion];
+ const op=ops[entero(0,ops.length-1)];
+ const max=[10,30,100,500,1000,5000][grado];
+ let a,b,respuesta,simbolo,contexto,pregunta;
+ if(op==="suma"){a=entero(2,max);b=entero(2,max);respuesta=a+b;simbolo="+";contexto="Lucy recibió dos grupos de productos. ¿Cuántos tiene en total?";pregunta=a+" + "+b+" = ?";}
+ if(op==="resta"){a=entero(5,max);b=entero(1,a);respuesta=a-b;simbolo="−";contexto="En la tienda había "+a+" productos y se vendieron "+b+". ¿Cuántos quedan?";pregunta=a+" − "+b+" = ?";}
+ if(op==="multiplicacion"){a=entero(2,Math.max(3,grado*3));b=entero(2,Math.max(3,grado*4));respuesta=a*b;simbolo="×";contexto="Cada bolsa tiene "+b+" productos. Si Lucy prepara "+a+" bolsas, ¿cuántos productos necesita?";pregunta=a+" × "+b+" = ?";}
+ if(op==="division"){b=entero(2,Math.max(3,grado*3));respuesta=entero(2,Math.max(3,grado*4));a=b*respuesta;contexto="Lucy reparte "+a+" productos en "+b+" grupos iguales. ¿Cuántos van en cada grupo?";pregunta=a+" ÷ "+b+" = ?";}
+ retoActual={respuesta,op};$("mathTag").textContent=op.toUpperCase()+" · GRADO "+grado;$("mathQuestion").textContent=pregunta;$("mathContext").textContent=contexto;$("mathAnswer").value="";$("mathFeedback").textContent="";$("mathAnswer").focus();
+}
+function comprobarReto(){
+ if(!retoActual){nuevoReto();return;}
+ const valor=$("mathAnswer").value;
+ if(valor===""){ $("mathFeedback").textContent="Escribe tu respuesta antes de comprobar.";return;}
+ if(Number(valor)===retoActual.respuesta){
+  retosCorrectos++;puntos+=5;guardarEstado();actualizarMarcador();$("mathProgress").textContent="Retos correctos: "+retosCorrectos;$("mathFeedback").textContent="¡Correcto! Ganaste 5 puntos. 🎉";$("mathFeedback").className="math-feedback correct";
+ }else{$("mathFeedback").textContent="Todavía no. Revisa la operación y vuelve a intentarlo."; $("mathFeedback").className="math-feedback incorrect";}
+}
+\nfunction configurarEventos(){
  $("startGameBtn").addEventListener("click",iniciarJuego);$("checkoutBtn").addEventListener("click",irACaja);$("finishSaleBtn").addEventListener("click",finalizarVenta);
  $("moneyOptions").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{pagoSeleccionado=Number(b.dataset.money);actualizarCaja();}));
  $("modalBtn").addEventListener("click",()=>ventaLista?nuevoCliente():cerrarModal());
  $("menuBtn").addEventListener("click",()=>{const n=document.querySelector(".nav");n.classList.toggle("active");$("menuBtn").setAttribute("aria-expanded",String(n.classList.contains("active")));});
  document.querySelectorAll(".nav a").forEach(a=>a.addEventListener("click",()=>document.querySelector(".nav").classList.remove("active")));
- $("productSearch").addEventListener("input",renderizarProductos);$("categoryFilter").addEventListener("change",renderizarProductos);$("productForm").addEventListener("submit",agregarNuevoProducto);
+ $("productSearch").addEventListener("input",renderizarProductos);$("categoryFilter").addEventListener("change",renderizarProductos);$("productForm").addEventListener("submit",agregarNuevoProducto);\n $("newMathBtn").addEventListener("click",nuevoReto);$("checkMathBtn").addEventListener("click",comprobarReto);$("mathAnswer").addEventListener("keydown",e=>{if(e.key==="Enter")comprobarReto();});
 }
 document.addEventListener("DOMContentLoaded",()=>{configurarEventos();renderizarProductos();crearPedido();actualizarMarcador();actualizarCaja();});

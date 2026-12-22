@@ -241,14 +241,40 @@
                     </div>
 
 
-                    <div
-                        class="products-grid"
-                        id="productsGrid">
-
-                        <!-- Los productos serán generados
-                             automáticamente con JavaScript -->
-
+                    <div class="store-tools">
+                        <label class="store-search">
+                            🔎 <input id="productSearch" type="search" placeholder="Buscar un producto..." aria-label="Buscar productos">
+                        </label>
+                        <label class="category-filter">
+                            Categoría
+                            <select id="categoryFilter" aria-label="Filtrar por categoría">
+                                <option value="todos">Todas</option>
+                                <option value="alimentos">Alimentos</option>
+                                <option value="bebidas">Bebidas</option>
+                                <option value="otros">Otros</option>
+                            </select>
+                        </label>
                     </div>
+                    <p id="productsMessage" class="products-message" aria-live="polite"></p>
+                    <div class="products-grid" id="productsGrid"></div>
+                    <details class="admin-products">
+                        <summary>⚙️ Administrar productos e inventario</summary>
+                        <form id="productForm" class="product-form">
+                            <label>Nombre <input id="newProductName" maxlength="30" required placeholder="Ej. Queso"></label>
+                            <label>Precio en pesos <input id="newProductPrice" type="number" min="1" max="1000000" required placeholder="Ej. 4500"></label>
+                            <label>Existencias <input id="newProductStock" type="number" min="0" max="999" value="10" required></label>
+                            <label>Emoji <input id="newProductIcon" maxlength="4" value="🛍️" required></label>
+                            <label>Tipo
+                                <select id="newProductCategory">
+                                    <option value="alimentos">Alimentos</option>
+                                    <option value="bebidas">Bebidas</option>
+                                    <option value="otros">Otros</option>
+                                </select>
+                            </label>
+                            <button class="btn btn-primary" type="submit">➕ Añadir producto</button>
+                        </form>
+                        <p class="admin-note">Los cambios de inventario se guardan en este navegador.</p>
+                    </details>
 
                 </div>
 
